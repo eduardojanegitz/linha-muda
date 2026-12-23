@@ -37,6 +37,20 @@ function descreverEfeito(e: Efeito, posicao: number): string | null {
   }
 }
 
+/** Reserva para quando o navegador recusa a área de transferência moderna. */
+function copiarAntigo(texto: string): boolean {
+  const area = document.createElement('textarea')
+  area.value = texto
+  area.readOnly = true
+  area.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px'
+  document.body.append(area)
+  area.select()
+  area.setSelectionRange(0, texto.length)
+  const deu = document.execCommand('copy')
+  area.remove()
+  return deu
+}
+
 /** Campo que sobrevive ao fechar e reabrir o app, que é um dos passos do teste. */
 function useCampo(nome: string): [string, (v: string) => void] {
   const chave = `linha-muda:teste:${nome}`
@@ -169,7 +183,7 @@ export function Teste() {
       await navigator.clipboard.writeText(texto)
       setCopiado('Registro copiado.')
     } catch {
-      setCopiado('Não deu para copiar. Selecione o texto do registro com o dedo.')
+      setCopiado(copiarAntigo(texto) ? 'Registro copiado.' : 'Não deu para copiar. Selecione o texto do registro com o dedo.')
     }
   }
   const limpar = () => {
