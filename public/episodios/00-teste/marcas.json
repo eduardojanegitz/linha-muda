@@ -1,0 +1,36 @@
+{
+  "id": "00-teste",
+  "titulo": "Teste de linha",
+  "arquivo": "/episodios/00-teste/episodio.mp3",
+  "versao": "a04897f9",
+  "bytes": 2970479,
+  "duracao": 371.228,
+  "fim": 326.498,
+  "inicios": {
+    "longo": 0,
+    "curto": 256.331
+  },
+  "perguntas": [
+    {
+      "id": "ouve",
+      "abre": 289.149,
+      "fecha": 299.149,
+      "sim": "resposta-sim",
+      "nao": "resposta-nao"
+    }
+  ],
+  "desvios": {
+    "resposta-sim": {
+      "inicio": 346.498,
+      "fim": 353.966,
+      "limite": 358.966,
+      "retorno": 306.192
+    },
+    "resposta-nao": {
+      "inicio": 358.966,
+      "fim": 366.228,
+      "limite": 371.228,
+      "retorno": 306.192
+    }
+  }
+}

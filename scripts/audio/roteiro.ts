@@ -1,0 +1,132 @@
+export const EFEITOS = ['aviso', 'sim', 'nao', 'chiado', 'solavanco'] as const
+export type Efeito = (typeof EFEITOS)[number]
+
+export type Item =
+  | { tipo: 'fala'; id: string; texto: string }
+  | { tipo: 'pausa'; segundos: number }
+  | { tipo: 'efeito'; nome: Efeito }
+  | { tipo: 'ponto'; id: string }
+  | { tipo: 'janela'; pergunta: string; segundos: number }
+
+export interface Roteiro {
+  id: string
+  titulo: string
+  /** Nome do início e o ponto da linha principal em que ele começa. */
+  inicios: Record<string, string>
+  /** Linha do silêncio: toca do início ao fim sem nenhum JavaScript. */
+  principal: Item[]
+  perguntas: Record<string, { sim: string; nao: string }>
+  desvios: { id: string; retorno: string; itens: Item[] }[]
+}
+
+const objeto = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v)
+const texto = (v: unknown): v is string => typeof v === 'string' && v.trim() !== ''
+const positivo = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v > 0
+
+/** Devolve todos os problemas de uma vez, para corrigir o roteiro em uma passada. */
+export function problemasDoRoteiro(r: unknown): string[] {
+  if (!objeto(r)) return ['O roteiro precisa ser um objeto JSON.']
+  const erros: string[] = []
+  const falas = new Set<string>()
+  const pontos = new Map<string, number>()
+  const janelas = new Map<string, number>()
+
+  if (!texto(r.id)) erros.push('Falta o "id" do episódio.')
+  if (!texto(r.titulo)) erros.push('Falta o "titulo" do episódio.')
+
+  const perguntas = objeto(r.perguntas) ? r.perguntas : {}
+  const desvios = Array.isArray(r.desvios) ? (r.desvios as unknown[]) : []
+
+  const verItens = (itens: unknown, onde: string, principal: boolean) => {
+    if (!Array.isArray(itens) || itens.length === 0) {
+      erros.push(`${onde} está sem itens.`)
+      return
+    }
+    itens.forEach((item: unknown, i) => {
+      const aqui = `${onde}, item ${i + 1}`
+      if (!objeto(item)) return void erros.push(`${aqui}: não é um objeto.`)
+      switch (item.tipo) {
+        case 'fala':
+          if (!texto(item.id) || !/^[a-z0-9-]+$/.test(item.id))
+            erros.push(`${aqui}: a fala precisa de um "id" com letras minúsculas, números e hífen.`)
+          else if (falas.has(item.id)) erros.push(`${aqui}: a fala "${item.id}" está repetida.`)
+          else falas.add(item.id)
+          if (!texto(item.texto)) erros.push(`${aqui}: a fala está sem texto.`)
+          break
+        case 'pausa':
+          if (!positivo(item.segundos)) erros.push(`${aqui}: a pausa precisa durar mais de zero.`)
+          break
+        case 'efeito':
+          if (!EFEITOS.includes(item.nome as Efeito))
+            erros.push(`${aqui}: o efeito "${String(item.nome)}" não existe. Use: ${EFEITOS.join(', ')}.`)
+          break
+        case 'ponto':
+          if (!principal) erros.push(`${aqui}: pontos só podem ficar na linha principal.`)
+          else if (!texto(item.id)) erros.push(`${aqui}: o ponto está sem "id".`)
+          else if (pontos.has(item.id)) erros.push(`${aqui}: o ponto "${item.id}" está repetido.`)
+          else pontos.set(item.id, i)
+          break
+        case 'janela':
+          if (!principal) {
+            erros.push(`${aqui}: janelas de resposta só podem ficar na linha principal.`)
+            break
+          }
+          if (!texto(item.pergunta) || !Object.hasOwn(perguntas, item.pergunta))
+            erros.push(`${aqui}: a janela aponta para a pergunta "${String(item.pergunta)}", que não existe.`)
+          else if (janelas.has(item.pergunta))
+            erros.push(`${aqui}: a pergunta "${item.pergunta}" já tem outra janela.`)
+          else janelas.set(item.pergunta, i)
+          if (!positivo(item.segundos))
+            erros.push(`${aqui}: a janela de resposta "${String(item.pergunta)}" está vazia (0 segundos).`)
+          break
+        default:
+          erros.push(`${aqui}: tipo "${String(item.tipo)}" desconhecido.`)
+      }
+    })
+  }
+
+  verItens(r.principal, 'Linha principal', true)
+
+  const porId = new Map<string, Record<string, unknown>>()
+  desvios.forEach((d, i) => {
+    if (!objeto(d) || !texto(d.id)) return void erros.push(`Desvio ${i + 1}: falta o "id".`)
+    if (porId.has(d.id)) erros.push(`O desvio "${d.id}" está repetido.`)
+    porId.set(d.id, d)
+    verItens(d.itens, `Desvio "${d.id}"`, false)
+    if (!texto(d.retorno)) erros.push(`O desvio "${d.id}" não tem retorno para a linha principal.`)
+    else if (!pontos.has(d.retorno))
+      erros.push(`O desvio "${d.id}" volta para o ponto "${d.retorno}", que não existe na linha principal.`)
+  })
+
+  const usados = new Set<string>()
+  for (const [id, p] of Object.entries(perguntas)) {
+    const janela = janelas.get(id)
+    if (janela === undefined) erros.push(`A pergunta "${id}" não tem janela de resposta.`)
+    for (const r of ['sim', 'nao'] as const) {
+      const destino = objeto(p) ? p[r] : undefined
+      if (!texto(destino)) {
+        erros.push(`A pergunta "${id}" não tem destino para "${r}".`)
+        continue
+      }
+      usados.add(destino)
+      const desvio = porId.get(destino)
+      if (!desvio) {
+        erros.push(`A pergunta "${id}" leva "${r}" para o desvio "${destino}", que não existe.`)
+        continue
+      }
+      const volta = texto(desvio.retorno) ? pontos.get(desvio.retorno) : undefined
+      if (volta !== undefined && janela !== undefined && volta < janela)
+        erros.push(`O desvio "${destino}" volta para antes da pergunta "${id}": a história entraria em círculo.`)
+    }
+  }
+  for (const id of porId.keys()) if (!usados.has(id)) erros.push(`Nenhuma pergunta leva ao desvio "${id}".`)
+
+  const inicios = objeto(r.inicios) ? Object.entries(r.inicios) : []
+  if (inicios.length === 0) erros.push('Falta pelo menos um início em "inicios".')
+  for (const [nome, ponto] of inicios)
+    if (!texto(ponto) || !pontos.has(ponto))
+      erros.push(`O início "${nome}" aponta para o ponto "${String(ponto)}", que não existe.`)
+
+  return erros
+}

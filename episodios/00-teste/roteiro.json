@@ -1,0 +1,57 @@
+{
+  "id": "00-teste",
+  "titulo": "Teste de linha",
+  "inicios": { "longo": "inicio-longo", "curto": "inicio-curto" },
+  "principal": [
+    { "tipo": "ponto", "id": "inicio-longo" },
+    { "tipo": "efeito", "nome": "chiado" },
+    { "tipo": "fala", "id": "longo-abertura", "texto": "Teste longo. Bloqueie a tela agora e guarde o celular. A pergunta vem daqui a cinco minutos." },
+    { "tipo": "pausa", "segundos": 53 },
+    { "tipo": "fala", "id": "longo-1", "texto": "Passou um minuto. A ligação continua." },
+    { "tipo": "pausa", "segundos": 57 },
+    { "tipo": "fala", "id": "longo-2", "texto": "Passaram dois minutos." },
+    { "tipo": "pausa", "segundos": 58 },
+    { "tipo": "fala", "id": "longo-3", "texto": "Passaram três minutos." },
+    { "tipo": "pausa", "segundos": 58 },
+    { "tipo": "fala", "id": "longo-4", "texto": "Passaram quatro minutos. Falta pouco." },
+    { "tipo": "pausa", "segundos": 12 },
+    { "tipo": "ponto", "id": "inicio-curto" },
+    { "tipo": "efeito", "nome": "chiado" },
+    { "tipo": "fala", "id": "abertura", "texto": "Alô? Bloqueie a tela agora. Daqui a pouco eu faço uma pergunta." },
+    { "tipo": "pausa", "segundos": 5 },
+    { "tipo": "fala", "id": "instrucao", "texto": "Quando ouvir o sinal, dois toques no fone é sim. Três toques é não. Se não fizer nada, isso também é uma resposta." },
+    { "tipo": "pausa", "segundos": 11 },
+    { "tipo": "fala", "id": "pergunta", "texto": "Você me ouve bem?" },
+    { "tipo": "efeito", "nome": "aviso" },
+    { "tipo": "janela", "pergunta": "ouve", "segundos": 10 },
+    { "tipo": "fala", "id": "silencio", "texto": "Você ficou em silêncio. Tudo bem. A linha principal seguiu sozinha." },
+    { "tipo": "pausa", "segundos": 1 },
+    { "tipo": "ponto", "id": "depois" },
+    { "tipo": "efeito", "nome": "solavanco" },
+    { "tipo": "fala", "id": "volta", "texto": "Esta é a linha principal, depois da pergunta. Se você ouviu isto uma vez só, a volta funcionou." },
+    { "tipo": "pausa", "segundos": 5 },
+    { "tipo": "fala", "id": "fim", "texto": "O teste acabou. Pode desbloquear a tela e copiar o registro." },
+    { "tipo": "pausa", "segundos": 2 }
+  ],
+  "perguntas": { "ouve": { "sim": "resposta-sim", "nao": "resposta-nao" } },
+  "desvios": [
+    {
+      "id": "resposta-sim",
+      "retorno": "depois",
+      "itens": [
+        { "tipo": "efeito", "nome": "sim" },
+        { "tipo": "efeito", "nome": "chiado" },
+        { "tipo": "fala", "id": "sim", "texto": "Você respondeu sim. Este é o caminho do sim. Já volto para a linha principal." }
+      ]
+    },
+    {
+      "id": "resposta-nao",
+      "retorno": "depois",
+      "itens": [
+        { "tipo": "efeito", "nome": "nao" },
+        { "tipo": "efeito", "nome": "chiado" },
+        { "tipo": "fala", "id": "nao", "texto": "Você respondeu não. Este é o caminho do não. Já volto para a linha principal." }
+      ]
+    }
+  ]
+}
