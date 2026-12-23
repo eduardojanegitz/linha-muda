@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "tipos": "tsc --noEmit",
     "test": "vitest run",
-    "audio": "node scripts/audio/gerar.ts"
+    "audio": "node scripts/audio/gerar.ts",
+    "voz": "node scripts/audio/baixar-voz.ts"
   },
   "dependencies": {
     "react": "19.3.1",

@@ -7,7 +7,7 @@ import type { Marcas } from '../../src/jogo/marcas.ts'
 import { montar } from './montar.ts'
 import { problemasDoRoteiro, type Item, type Roteiro } from './roteiro.ts'
 import { TAXA, efeito, somar, somarAmbiente } from './som.ts'
-import { ffmpeg, paraFloat, voz } from './vozes.ts'
+import { ffmpeg, paraFloat, voz, type Origem } from './vozes.ts'
 
 const RAIZ = resolve(import.meta.dirname, '../..')
 const KBPS = 64
@@ -30,13 +30,13 @@ async function gerar(episodio: string): Promise<void> {
   const falas = [...roteiro.principal, ...roteiro.desvios.flatMap((d) => d.itens)]
     .filter((i): i is Extract<Item, { tipo: 'fala' }> => i.tipo === 'fala')
   const sons = new Map<string, Float32Array>()
-  let gravadas = 0
+  const origens = new Map<Origem, number>()
   const fila = [...falas]
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let f = fila.shift(); f; f = fila.shift()) {
       const v = await voz(join(pasta, 'vozes', `${f.id}.wav`), f.texto)
       sons.set(f.id, v.som)
-      if (v.gravada) gravadas++
+      origens.set(v.origem, (origens.get(v.origem) ?? 0) + 1)
     }
   }))
 
@@ -75,7 +75,8 @@ async function gerar(episodio: string): Promise<void> {
   writeFileSync(join(destino, 'marcas.json'), JSON.stringify(marcas, arredondar, 2) + '\n')
   console.log(
     `${episodio}: ${real.toFixed(1)} s, ${(conteudo.length / 1e6).toFixed(2)} MB, ` +
-    `${gravadas} falas gravadas e ${falas.length - gravadas} provisórias.`)
+    `falas: ${[...origens].map(([o, n]) => `${n} ${o}`).join(', ')}.`)
+  if (origens.has('espeak-ng')) console.log('Para uma voz provisória melhor, rode antes: npm run voz')
 }
 
 try {

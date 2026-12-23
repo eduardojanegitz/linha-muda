@@ -2,35 +2,35 @@
   "id": "00-teste",
   "titulo": "Teste de linha",
   "arquivo": "/episodios/00-teste/episodio.mp3",
-  "versao": "a04897f9",
-  "bytes": 2970479,
-  "duracao": 371.228,
-  "fim": 326.498,
+  "versao": "1a4cdb58",
+  "bytes": 2834643,
+  "duracao": 354.265,
+  "fim": 313.367,
   "inicios": {
     "longo": 0,
-    "curto": 256.331
+    "curto": 252.325
   },
   "perguntas": [
     {
       "id": "ouve",
-      "abre": 289.149,
-      "fecha": 299.149,
+      "abre": 281.139,
+      "fecha": 291.139,
       "sim": "resposta-sim",
       "nao": "resposta-nao"
     }
   ],
   "desvios": {
     "resposta-sim": {
-      "inicio": 346.498,
-      "fim": 353.966,
-      "limite": 358.966,
-      "retorno": 306.192
+      "inicio": 333.367,
+      "fim": 338.819,
+      "limite": 343.819,
+      "retorno": 296.185
     },
     "resposta-nao": {
-      "inicio": 358.966,
-      "fim": 366.228,
-      "limite": 371.228,
-      "retorno": 306.192
+      "inicio": 343.819,
+      "fim": 349.265,
+      "limite": 354.265,
+      "retorno": 296.185
     }
   }
 }

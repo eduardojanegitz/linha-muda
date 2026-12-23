@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { falarComEspeak } from './espeak.ts'
+import { TAXA_KOKORO, falarComKokoro, temKokoro } from './kokoro.ts'
 import { TAXA, nivelar } from './som.ts'
 
 const require = createRequire(import.meta.url)
@@ -28,34 +30,27 @@ export function paraFloat(b: Buffer): Float32Array {
   return new Float32Array(copia.buffer)
 }
 
-type Espeak = (o: { arguments: string[]; print: () => void; printErr: (t: string) => void }) =>
-  Promise<{ FS: { readFile(nome: string): Uint8Array } }>
-
-async function provisoria(texto: string): Promise<Uint8Array> {
-  const { default: espeak } = (await import('espeak-ng' as string)) as { default: Espeak }
-  const erros: string[] = []
-  const m = await espeak({
-    arguments: ['-v', 'pt-br', '-s', '150', '-p', '62', '-w', 'fala.wav', texto],
-    print: () => {},
-    printErr: (t) => erros.push(t),
-  })
-  try {
-    return m.FS.readFile('fala.wav')
-  } catch {
-    throw new Error(`O espeak-ng não gerou a fala "${texto}". ${erros.join(' ')}`)
-  }
-}
-
 const TELEFONE = 'highpass=f=280,lowpass=f=3400,acompressor=threshold=0.1:ratio=3'
 
-/** Usa a gravação, se existir. Se não, gera a voz provisória. As duas passam pelo mesmo telefone. */
-export async function voz(gravacao: string, texto: string): Promise<{ som: Float32Array; gravada: boolean }> {
-  const gravada = existsSync(gravacao)
+export type Origem = 'gravada' | 'Kokoro' | 'espeak-ng'
+
+/** Usa a gravação, se existir. Se não, a melhor voz provisória disponível. Todas passam pelo mesmo telefone. */
+export async function voz(gravacao: string, texto: string): Promise<{ som: Float32Array; origem: Origem }> {
   const saida = ['-af', TELEFONE, '-f', 'f32le', '-ac', '1', '-ar', String(TAXA), 'pipe:1']
-  const pcm = gravada
-    ? await ffmpeg(['-i', gravacao, ...saida])
-    : await ffmpeg(['-f', 'wav', '-i', 'pipe:0', ...saida], await provisoria(texto))
+  let origem: Origem
+  let pcm: Buffer
+  if (existsSync(gravacao)) {
+    origem = 'gravada'
+    pcm = await ffmpeg(['-i', gravacao, ...saida])
+  } else if (temKokoro()) {
+    origem = 'Kokoro'
+    const fala = await falarComKokoro(texto)
+    pcm = await ffmpeg(['-f', 'f32le', '-ar', String(TAXA_KOKORO), '-ac', '1', '-i', 'pipe:0', ...saida], new Uint8Array(fala.buffer))
+  } else {
+    origem = 'espeak-ng'
+    pcm = await ffmpeg(['-f', 'wav', '-i', 'pipe:0', ...saida], await falarComEspeak(texto))
+  }
   const som = paraFloat(pcm)
   if (som.length === 0) throw new Error(`A fala "${texto}" ficou sem som.`)
-  return { som: nivelar(som), gravada }
+  return { som: nivelar(som), origem }
 }
