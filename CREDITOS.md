@@ -11,3 +11,17 @@ As vozes provisórias são sintéticas, geradas neste projeto com [Kokoro-82M](h
 ## Ferramentas de produção
 
 O MP3 é gerado com [FFmpeg](https://ffmpeg.org), pelo pacote `ffmpeg-static` (GPL 3.0 ou posterior). A Kokoro roda com o [ONNX Runtime](https://onnxruntime.ai) (MIT). Tudo isso é usado só para gerar o áudio e não faz parte do app publicado.
+
+## Fontes
+
+- [Anybody](https://github.com/Etcetera-Type-Co/Anybody), de Tyler Finck (SIL Open Font License 1.1)
+- [Figtree](https://github.com/erikdkennedy/figtree), de Erik Kennedy (SIL Open Font License 1.1)
+
+## Imagens e modelos
+
+O lettering, os objetos 3D, as texturas e as luzes são gerados pelo código deste projeto.
+
+## Bibliotecas
+
+- [three.js](https://threejs.org), [React](https://react.dev) e [React Three Fiber](https://github.com/pmndrs/react-three-fiber) (MIT)
+- [GSAP](https://gsap.com) (licença padrão, sem custo)

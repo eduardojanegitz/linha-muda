@@ -1,19 +1,12 @@
-import { StrictMode } from 'react'
+import '@fontsource-variable/anybody/standard.css'
+import '@fontsource-variable/figtree/index.css'
+import { StrictMode, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { marca } from './marca.ts'
-import { Teste } from './teste/Teste.tsx'
-import './estilo.css'
+import { Inicio } from './telas/Inicio.tsx'
 
+const Teste = lazy(() => import('./teste/Teste.tsx').then((m) => ({ default: m.Teste })))
 const noTeste = location.pathname.replace(/\/$/, '') === '/teste'
 
 createRoot(document.getElementById('raiz')!).render(
-  <StrictMode>
-    {noTeste ? <Teste /> : (
-      <main>
-        <h1>{marca.nome}</h1>
-        <p>{marca.subtitulo}. Ainda em construção.</p>
-        <p><a href="/teste">Abrir o teste de áudio</a></p>
-      </main>
-    )}
-  </StrictMode>,
+  <StrictMode>{noTeste ? <Suspense><Teste /></Suspense> : <Inicio />}</StrictMode>,
 )

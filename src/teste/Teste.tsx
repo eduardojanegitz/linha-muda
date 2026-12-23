@@ -6,6 +6,7 @@ import { Partida } from '../jogo/Partida.ts'
 import { apagarSalvo, lerSalvo } from '../jogo/salvo.ts'
 import type { Efeito, Viagem } from '../jogo/viagem.ts'
 import { marca } from '../marca.ts'
+import '../estilo.css'
 import { MedidorOculto, veredito } from './oculto.ts'
 import { Registro } from './registro.ts'
 
