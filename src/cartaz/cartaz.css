@@ -20,8 +20,8 @@
 .luz { opacity: 0; }
 .grao { position: absolute; inset: 0; background: url(/arte/grao.webp) 0 0/256px; opacity: .26; pointer-events: none; }
 
-.dentro-do-onibus { visibility: hidden; overflow: hidden; background: #0f3d37; }
-.salao { position: absolute; left: 0; top: var(--salao-y); width: calc(1600px * var(--salao)); height: calc(844px * var(--salao)); }
+.dentro-do-onibus { visibility: hidden; overflow: hidden; background: #04120f; }
+.salao { transform-origin: 0 0; position: absolute; left: 0; top: var(--salao-y); width: calc(1600px * var(--salao)); height: calc(844px * var(--salao)); }
 .salao > * { position: absolute; }
 .salao .tudo { width: 100%; }
 .la-fora { inset: 22% 0 53%; overflow: hidden; background: linear-gradient(#0c322d, #2c6f5e); }
@@ -40,6 +40,11 @@
 .cochilar { transform-origin: 40% 28%; animation: cochilar 6s ease-in-out infinite; }
 .curtir { transform-origin: 40% 28%; animation: curtir .62s ease-in-out infinite alternate; }
 .abanar { transform-origin: 42% 36%; animation: abanar .5s ease-in-out infinite alternate; }
+.diz-sim { transform-origin: 40% 28%; animation: diz-sim 1.5s ease-in-out; }
+.diz-nao { transform-origin: 40% 28%; animation: diz-nao 1.5s ease-in-out; }
+.sombra { top: 0; width: 12.6%; height: 100%; background: #020b0a; opacity: 0; }
+@keyframes diz-sim { 0%, 100% { rotate: 0deg; } 18%, 54% { rotate: 17deg; } 36%, 72% { rotate: -7deg; } }
+@keyframes diz-nao { 0%, 30%, 60%, 100% { scale: 1 1; } 15%, 45%, 78% { scale: .35 1; } }
 @keyframes passar { to { transform: translateX(-66.667%); } }
 @keyframes cruzar { to { transform: translateX(-2400%); } }
 @keyframes pender { from { rotate: -5deg; } to { rotate: 6deg; } }
@@ -48,3 +53,6 @@
 @keyframes curtir { from { rotate: -3deg; } to { rotate: 6deg; } }
 @keyframes abanar { from { rotate: -5deg; } to { rotate: 5deg; } }
 .dentro-do-onibus[style*='hidden'] *, .parado .dentro-do-onibus * { animation-play-state: paused; }
+/* Com movimento reduzido, a resposta aparece como pose, sem balançar. */
+.parado .diz-sim { animation: none; rotate: 14deg; }
+.parado .diz-nao { animation: none; scale: .5 1; }

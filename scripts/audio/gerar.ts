@@ -27,14 +27,14 @@ async function gerar(episodio: string): Promise<void> {
   if (problemas.length) throw new Error(`O roteiro "${episodio}" tem problemas:\n${problemas.map((p) => `  - ${p}`).join('\n')}`)
   const roteiro = bruto as Roteiro
 
-  const falas = [...roteiro.principal, ...roteiro.desvios.flatMap((d) => d.itens)]
+  const falas = [...roteiro.principal, ...roteiro.desvios.flatMap((d) => d.itens), ...(roteiro.trechos ?? []).flatMap((t) => t.itens)]
     .filter((i): i is Extract<Item, { tipo: 'fala' }> => i.tipo === 'fala')
   const sons = new Map<string, Float32Array>()
   const origens = new Map<Origem, number>()
   const fila = [...falas]
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let f = fila.shift(); f; f = fila.shift()) {
-      const v = await voz(join(pasta, 'vozes', `${f.id}.wav`), f.texto)
+      const v = await voz(join(pasta, 'vozes', `${f.id}.wav`), f.texto, f.som)
       sons.set(f.id, v.som)
       origens.set(v.origem, (origens.get(v.origem) ?? 0) + 1)
     }
@@ -42,7 +42,7 @@ async function gerar(episodio: string): Promise<void> {
 
   const planta = montar(roteiro, (id) => sons.get(id)!.length / TAXA, (nome) => efeito(nome).length / TAXA)
   const pista = new Float32Array(Math.ceil(planta.duracao * TAXA))
-  somarAmbiente(pista)
+  somarAmbiente(pista, planta.linha, planta.baixo)
   for (const s of planta.sons)
     somar(pista, 'fala' in s ? sons.get(s.fala)! : efeito(s.efeito), Math.round(s.em * TAXA))
   for (let i = 0; i < pista.length; i++) pista[i] = Math.max(-0.89, Math.min(0.89, pista[i]!))
@@ -62,7 +62,7 @@ async function gerar(episodio: string): Promise<void> {
     throw new Error(`O MP3 saiu com ${real.toFixed(2)} s, mas o roteiro soma ${planta.duracao.toFixed(2)} s.`)
 
   const conteudo = readFileSync(mp3)
-  const { sons: _sons, ...tempos } = planta
+  const { sons: _sons, linha: _linha, baixo: _baixo, ...tempos } = planta
   const marcas: Marcas = {
     id: roteiro.id,
     titulo: roteiro.titulo,
@@ -70,6 +70,7 @@ async function gerar(episodio: string): Promise<void> {
     versao: createHash('sha256').update(conteudo).update(JSON.stringify(tempos)).digest('hex').slice(0, 8),
     bytes: conteudo.length,
     ...tempos,
+    ...(roteiro.final && { final: roteiro.final, finais: roteiro.finais }),
   }
   const arredondar = (_: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v)
   writeFileSync(join(destino, 'marcas.json'), JSON.stringify(marcas, arredondar, 2) + '\n')

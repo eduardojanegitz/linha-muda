@@ -1,13 +1,23 @@
 /** Tempos do episódio, em segundos, gerados por `npm run audio`. */
 export type Resposta = 'sim' | 'nao'
+export type Resposta3 = Resposta | 'silencio'
+
+/** Id de um desvio, ou uma escolha entre dois conforme o que a pessoa respondeu antes. */
+export type Destino = string | { se: string; foi: Resposta3[]; vai: string; senao: string }
+
+/** Pergunta que a pessoa não chegou a ouvir conta como silêncio. */
+export const escolher = (d: Destino, respostas: Record<string, Resposta3>): string =>
+  typeof d === 'string' ? d : d.foi.includes(respostas[d.se] ?? 'silencio') ? d.vai : d.senao
+
+export interface Trecho { inicio: number; fim: number }
 
 export interface Pergunta {
   id: string
   abre: number
   fecha: number
   /** Ids dos desvios. O silêncio não tem destino: a linha principal segue sozinha. */
-  sim: string
-  nao: string
+  sim: Destino
+  nao: Destino
 }
 
 export interface Desvio {
@@ -17,6 +27,8 @@ export interface Desvio {
   /** Fim do ambiente de folga. Depois disso começa outro desvio. */
   limite: number
   retorno: number
+  /** Quem passa por aqui termina neste final. */
+  final?: string
 }
 
 export interface Marcas {
@@ -32,4 +44,9 @@ export interface Marcas {
   inicios: Record<string, number>
   perguntas: Pergunta[]
   desvios: Record<string, Desvio>
+  /** Final da linha principal, que é o do silêncio, e o nome de cada um. */
+  final?: string
+  finais?: Record<string, string>
+  /** Partes fora da história, como o ensaio do fone. */
+  trechos?: Record<string, Trecho>
 }

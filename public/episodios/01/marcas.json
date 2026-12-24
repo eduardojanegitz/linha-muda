@@ -1,0 +1,109 @@
+{
+  "id": "01",
+  "titulo": "A mulher do outro lado",
+  "arquivo": "/episodios/01/episodio.mp3",
+  "versao": "e8a42b9c",
+  "bytes": 7684850,
+  "duracao": 960.529,
+  "fim": 578.571,
+  "inicios": {
+    "inicio": 0
+  },
+  "perguntas": [
+    {
+      "id": "viu",
+      "abre": 108.564,
+      "fecha": 118.564,
+      "sim": "viu-sim",
+      "nao": "viu-nao"
+    },
+    {
+      "id": "ouve",
+      "abre": 306.923,
+      "fecha": 316.923,
+      "sim": "ouve-sim",
+      "nao": "ouve-nao"
+    },
+    {
+      "id": "confia",
+      "abre": 454.408,
+      "fecha": 466.408,
+      "sim": {
+        "se": "ouve",
+        "foi": [
+          "sim",
+          "nao"
+        ],
+        "vai": "confia-sim",
+        "senao": "confia-duvida"
+      },
+      "nao": "confia-nao"
+    }
+  ],
+  "desvios": {
+    "viu-sim": {
+      "inicio": 598.571,
+      "fim": 626.254,
+      "limite": 631.254,
+      "retorno": 136.826
+    },
+    "viu-nao": {
+      "inicio": 631.254,
+      "fim": 649.566,
+      "limite": 654.566,
+      "retorno": 136.826
+    },
+    "ouve-sim": {
+      "inicio": 654.566,
+      "fim": 676.565,
+      "limite": 681.565,
+      "retorno": 332.991
+    },
+    "ouve-nao": {
+      "inicio": 681.565,
+      "fim": 706.176,
+      "limite": 711.176,
+      "retorno": 332.991
+    },
+    "confia-nao": {
+      "inicio": 711.176,
+      "fim": 731.17,
+      "limite": 751.17,
+      "retorno": 492.085,
+      "final": "aqui"
+    },
+    "confia-duvida": {
+      "inicio": 751.17,
+      "fim": 776.02,
+      "limite": 796.02,
+      "retorno": 492.085,
+      "final": "aqui"
+    },
+    "confia-sim": {
+      "inicio": 796.02,
+      "fim": 875.041,
+      "limite": 895.041,
+      "retorno": 569.371,
+      "final": "ai"
+    }
+  },
+  "trechos": {
+    "ensaio": {
+      "inicio": 895.041,
+      "fim": 914.668
+    },
+    "ensaio-sim": {
+      "inicio": 919.668,
+      "fim": 935.088
+    },
+    "ensaio-nao": {
+      "inicio": 940.088,
+      "fim": 955.529
+    }
+  },
+  "final": "aqui",
+  "finais": {
+    "aqui": "Aqui",
+    "ai": "Aí"
+  }
+}

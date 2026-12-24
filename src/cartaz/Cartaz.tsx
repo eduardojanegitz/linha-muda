@@ -1,5 +1,6 @@
 import { gsap } from 'gsap'
 import { useEffect, useRef, type CSSProperties } from 'react'
+import type { Resposta } from '../jogo/marcas.ts'
 import { Mola } from '../movimento/mola.ts'
 import { Dentro } from './Dentro.tsx'
 import { estado } from './estado.ts'
@@ -18,7 +19,7 @@ const ENTRADA = { x: 345, y: 113, l: 70, a: 70 }
 const limitar = (n: number) => Math.max(0, Math.min(1, n))
 const arte = (nome: string) => `/arte/${nome}.webp`
 
-export function Cartaz({ parado }: { parado: boolean }) {
+export function Cartaz({ parado, aceno = null }: { parado: boolean; aceno?: { quem: Resposta; vez: number } | null }) {
   const raiz = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -28,7 +29,7 @@ export function Cartaz({ parado }: { parado: boolean }) {
       fora: um('.fora'), dentro: um('.dentro-do-onibus'), lua: um('.lua'), estrelas: um('.estrelas'), nuvens: [...r.querySelectorAll<HTMLElement>('.nuvem')],
       longe: um('.longe'), cidade: um('.cidade'), perto: um('.perto'), postes: [...r.querySelectorAll<HTMLElement>('.poste')],
       fio: um<SVGPathElement>('.fio'), finos: [...r.querySelectorAll<SVGPathElement>('.fino')], onibus: um('.onibus'), rodas: [...r.querySelectorAll<HTMLElement>('.roda')],
-      luzes: [...r.querySelectorAll<HTMLElement>('.luz')], facho: um('.facho'), salao: um('.salao'),
+      luzes: [...r.querySelectorAll<HTMLElement>('.luz')], facho: um('.facho'), salao: um('.salao'), sombras: [...r.querySelectorAll<HTMLElement>('.sombra')],
     }
     let q: Quadro
     const mola = { x: new Mola(0, 60, 14), y: new Mola(0, 60, 14), pulo: new Mola(0, 150, 7), corda: new Mola(0, 2600, 9) }
@@ -111,8 +112,13 @@ export function Cartaz({ parado }: { parado: boolean }) {
         e.dentro.style.transform = 'none'; e.dentro.style.clipPath = 'none'; e.dentro.style.opacity = '1'
       }
       if (t > 0) {
-        const anda = (q.l - 1600 * Number(r.style.getPropertyValue('--salao'))) / 2
-        mover(e.salao, anda - ox * Math.min(70, -anda) , 0)
+        // A câmera nunca mostra além das pontas do ônibus.
+        const c = estado.camera, base = Number(r.style.getPropertyValue('--salao'))
+        const z = Math.max(c.z, q.l / (1600 * base)), largo = 1600 * base * z
+        const anda = Math.max(q.l - largo, Math.min(0, q.l / 2 - c.x * base * z))
+        const folga = Math.min(24, -anda, anda + largo - q.l)
+        mover(e.salao, anda - ox * folga, c.y * base * (1 - z), ` scale(${z.toFixed(4)})`)
+        e.sombras.forEach((s, i) => { s.style.opacity = `${limitar(estado.escuro - i) * 0.94}` })
       }
       if ((t > 0) !== antes > 0 || (t === 1) !== (antes === 1)) {
         e.dentro.style.visibility = t > 0 ? 'visible' : 'hidden'
@@ -158,7 +164,7 @@ export function Cartaz({ parado }: { parado: boolean }) {
           {LUZES.map(([x, l]) => <img key={x} className="luz" src={arte('onibus-luz')} alt="" style={{ clipPath: `inset(0 ${(660 - x - l) / 6.6}% 0 ${x / 6.6}%)` } as CSSProperties} />)}
         </div>
       </div>
-      <Dentro />
+      <Dentro aceno={aceno} />
       <div className="grao" />
     </div>
   )

@@ -1,11 +1,20 @@
-export const EFEITOS = ['aviso', 'sim', 'nao', 'chiado', 'solavanco'] as const
+import type { Destino } from '../../src/jogo/marcas.ts'
+
+export const EFEITOS = ['aviso', 'sim', 'nao', 'chiado', 'solavanco', 'sino', 'tunel', 'freada', 'respiracao', 'desliga'] as const
+/** Como a fala chega: pela ligação, sem telefone, ou pelo alto-falante do ônibus. */
+export const SONS = ['telefone', 'perto', 'aviso'] as const
+export type Som = (typeof SONS)[number]
 export type Efeito = (typeof EFEITOS)[number]
 
 export type Item =
-  | { tipo: 'fala'; id: string; texto: string }
+  | { tipo: 'fala'; id: string; texto: string; som?: Som }
   | { tipo: 'pausa'; segundos: number }
   | { tipo: 'efeito'; nome: Efeito }
   | { tipo: 'ponto'; id: string }
+  /** Liga ou desliga o chiado de fundo da ligação. */
+  | { tipo: 'linha'; aberta: boolean }
+  /** Daqui até o fim do desvio, o ônibus quase some. */
+  | { tipo: 'ambiente'; nivel: 'baixo' }
   | { tipo: 'janela'; pergunta: string; segundos: number }
 
 export interface Roteiro {
@@ -15,8 +24,11 @@ export interface Roteiro {
   inicios: Record<string, string>
   /** Linha do silêncio: toca do início ao fim sem nenhum JavaScript. */
   principal: Item[]
-  perguntas: Record<string, { sim: string; nao: string }>
-  desvios: { id: string; retorno: string; itens: Item[] }[]
+  perguntas: Record<string, { sim: Destino; nao: Destino }>
+  desvios: { id: string; retorno: string; final?: string; itens: Item[] }[]
+  final?: string
+  finais?: Record<string, string>
+  trechos?: { id: string; itens: Item[] }[]
 }
 
 const objeto = (v: unknown): v is Record<string, unknown> =>
@@ -53,6 +65,7 @@ export function problemasDoRoteiro(r: unknown): string[] {
           else if (falas.has(item.id)) erros.push(`${aqui}: a fala "${item.id}" está repetida.`)
           else falas.add(item.id)
           if (!texto(item.texto)) erros.push(`${aqui}: a fala está sem texto.`)
+          if (item.som !== undefined && !SONS.includes(item.som as Som)) erros.push(`${aqui}: o som "${String(item.som)}" não existe. Use: ${SONS.join(', ')}.`)
           break
         case 'pausa':
           if (!positivo(item.segundos)) erros.push(`${aqui}: a pausa precisa durar mais de zero.`)
@@ -60,6 +73,13 @@ export function problemasDoRoteiro(r: unknown): string[] {
         case 'efeito':
           if (!EFEITOS.includes(item.nome as Efeito))
             erros.push(`${aqui}: o efeito "${String(item.nome)}" não existe. Use: ${EFEITOS.join(', ')}.`)
+          break
+        case 'ambiente':
+          if (principal) erros.push(`${aqui}: o ambiente só pode baixar dentro de um desvio.`)
+          if (item.nivel !== 'baixo') erros.push(`${aqui}: o nível do ambiente precisa ser "baixo".`)
+          break
+        case 'linha':
+          if (typeof item.aberta !== 'boolean') erros.push(`${aqui}: a linha precisa dizer se está "aberta".`)
           break
         case 'ponto':
           if (!principal) erros.push(`${aqui}: pontos só podem ficar na linha principal.`)
@@ -88,12 +108,23 @@ export function problemasDoRoteiro(r: unknown): string[] {
 
   verItens(r.principal, 'Linha principal', true)
 
+  const finais = objeto(r.finais) ? r.finais : {}
+  const verFinal = (f: unknown, onde: string) => {
+    if (f !== undefined && (!texto(f) || !texto(finais[f]))) erros.push(`${onde} termina no final "${String(f)}", que não existe em "finais".`)
+  }
+  verFinal(r.final, 'A linha principal')
+  if (Array.isArray(r.trechos)) r.trechos.forEach((t: unknown, i) => {
+    if (!objeto(t) || !texto(t.id)) return void erros.push(`Trecho ${i + 1}: falta o "id".`)
+    verItens(t.itens, `Trecho "${t.id}"`, false)
+  })
+
   const porId = new Map<string, Record<string, unknown>>()
   desvios.forEach((d, i) => {
     if (!objeto(d) || !texto(d.id)) return void erros.push(`Desvio ${i + 1}: falta o "id".`)
     if (porId.has(d.id)) erros.push(`O desvio "${d.id}" está repetido.`)
     porId.set(d.id, d)
     verItens(d.itens, `Desvio "${d.id}"`, false)
+    verFinal(d.final, `O desvio "${d.id}"`)
     if (!texto(d.retorno)) erros.push(`O desvio "${d.id}" não tem retorno para a linha principal.`)
     else if (!pontos.has(d.retorno))
       erros.push(`O desvio "${d.id}" volta para o ponto "${d.retorno}", que não existe na linha principal.`)
@@ -104,7 +135,15 @@ export function problemasDoRoteiro(r: unknown): string[] {
     const janela = janelas.get(id)
     if (janela === undefined) erros.push(`A pergunta "${id}" não tem janela de resposta.`)
     for (const r of ['sim', 'nao'] as const) {
-      const destino = objeto(p) ? p[r] : undefined
+      const bruto = objeto(p) ? p[r] : undefined
+      if (objeto(bruto)) {
+        const antes = texto(bruto.se) ? janelas.get(bruto.se) : undefined
+        if (antes === undefined || janela === undefined || antes >= janela)
+          erros.push(`A pergunta "${id}", em "${r}", depende de "${String(bruto.se)}", que não é uma pergunta anterior.`)
+        if (!Array.isArray(bruto.foi) || !bruto.foi.length || bruto.foi.some((x) => !['sim', 'nao', 'silencio'].includes(x as string)))
+          erros.push(`A pergunta "${id}", em "${r}", precisa de "foi" com sim, nao ou silencio.`)
+      }
+     for (const destino of objeto(bruto) ? [bruto.vai, bruto.senao] : [bruto]) {
       if (!texto(destino)) {
         erros.push(`A pergunta "${id}" não tem destino para "${r}".`)
         continue
@@ -118,6 +157,7 @@ export function problemasDoRoteiro(r: unknown): string[] {
       const volta = texto(desvio.retorno) ? pontos.get(desvio.retorno) : undefined
       if (volta !== undefined && janela !== undefined && volta < janela)
         erros.push(`O desvio "${destino}" volta para antes da pergunta "${id}": a história entraria em círculo.`)
+     }
     }
   }
   for (const id of porId.keys()) if (!usados.has(id)) erros.push(`Nenhuma pergunta leva ao desvio "${id}".`)

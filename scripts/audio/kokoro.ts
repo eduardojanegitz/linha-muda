@@ -18,6 +18,7 @@ const MAXIMO = 510
 const ESTILO = 256
 /** Um pouco mais calma que o normal, para ser entendida dentro do ônibus. */
 const VELOCIDADE = 0.9
+export const VERSAO_VOZ = `${REVISAO}|pf_dora|${VELOCIDADE}`
 
 /** Símbolos que o modelo conhece, do `tokenizer.json` da revisão acima. */
 const GRUPOS: [numero: number, simbolos: string][] = [

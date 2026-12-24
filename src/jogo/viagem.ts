@@ -1,12 +1,12 @@
 /** Máquina de estados da viagem. Pura: não conhece React, áudio nem armazenamento. */
-import type { Marcas, Resposta } from './marcas.ts'
+import { escolher, type Marcas, type Resposta, type Resposta3 } from './marcas.ts'
 
 export interface Viagem {
   fase: 'parada' | 'tocando' | 'pausada' | 'fim'
   posicao: number
   /** Desvio em que a pessoa está, ou `null` na linha principal. */
   desvio: string | null
-  respostas: Record<string, Resposta | 'silencio'>
+  respostas: Record<string, Resposta3>
 }
 
 export type EventoViagem =
@@ -57,7 +57,7 @@ function responder(v: Viagem, resposta: Resposta, posicao: number, m: Marcas): [
   if (!p) return ignorar('fora da janela')
   if (v.respostas[p.id]) return ignorar('já respondida')
 
-  const desvio = p[resposta]
+  const desvio = escolher(p[resposta], v.respostas)
   const destino = m.desvios[desvio]!.inicio
   return [
     { ...v, desvio, posicao: destino, respostas: { ...v.respostas, [p.id]: resposta } },
@@ -91,4 +91,14 @@ function andar(v: Viagem, posicao: number, m: Marcas): [Viagem, Efeito[]] {
     return [{ ...v, posicao, respostas: { ...v.respostas, [calada.id]: 'silencio' } }, [{ tipo: 'salvar' }]]
 
   return [{ ...v, posicao }, []]
+}
+
+/** Id do final em que as respostas dão. A última pergunta que leva a um final é a que vale. */
+export function finalDe(respostas: Viagem['respostas'], m: Marcas): string | undefined {
+  let final = m.final
+  for (const p of m.perguntas) {
+    const r = respostas[p.id]
+    if (r === 'sim' || r === 'nao') final = m.desvios[escolher(p[r], respostas)]!.final ?? final
+  }
+  return final
 }
