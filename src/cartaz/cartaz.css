@@ -1,0 +1,50 @@
+.cartaz { position: fixed; inset: 0; z-index: 1; overflow: hidden; }
+.cartaz img { display: block; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none; }
+.fora, .dentro-do-onibus { position: absolute; inset: 0; transform-origin: 0 0; }
+.fora > * { position: absolute; left: 0; top: 0; }
+.estrelas { width: max(100%, 150svh); max-width: none; }
+.lua { width: var(--lua); height: var(--lua); }
+.lua img { position: relative; width: 100%; }
+.lua::before { content: ''; position: absolute; inset: -62%; background: radial-gradient(#ffe9bb99 42%, #ffe2a338 55%, #ffe2a300 70%); }
+.nuvem { width: calc(900px * var(--m)); opacity: .8; }
+.nuvem:nth-of-type(odd) { scale: -1 1; }
+.morro { width: var(--morro); max-width: none; }
+.poste { width: var(--poste); }
+.fios { width: 100%; height: 100%; overflow: visible; fill: none; stroke: #061816; stroke-linecap: round; }
+.fio { stroke-width: calc(var(--onibus) * .0145); stroke-dasharray: 1; }
+.fino { stroke-width: 1.5px; }
+.onibus { width: var(--onibus); aspect-ratio: 660/300; transform-origin: 50.76% 92.4%; }
+.onibus > * { position: absolute; left: 0; top: 0; width: 100%; }
+.onibus .roda { width: 12.73%; top: 65.3%; }
+.onibus .facho { left: 92%; top: 24%; width: 84%; }
+.luz { opacity: 0; }
+.grao { position: absolute; inset: 0; background: url(/arte/grao.webp) 0 0/256px; opacity: .26; pointer-events: none; }
+
+.dentro-do-onibus { visibility: hidden; overflow: hidden; background: #0f3d37; }
+.salao { position: absolute; left: 0; top: var(--salao-y); width: calc(1600px * var(--salao)); height: calc(844px * var(--salao)); }
+.salao > * { position: absolute; }
+.salao .tudo { width: 100%; }
+.la-fora { inset: 22% 0 53%; overflow: hidden; background: linear-gradient(#0c322d, #2c6f5e); }
+.la-fora > * { position: absolute; }
+.lua-la { width: 8%; left: 51.5%; top: 8%; }
+.passa { display: flex; width: 300%; left: 0; }
+.passa img { width: 33.334%; flex: none; }
+.passa img:nth-child(2) { scale: -1 1; }
+.longe-passa { top: 6%; animation: passar 150s linear infinite; }
+.cidade-passa { top: 26%; animation: passar 60s linear infinite; }
+.poste-passa { width: 5.5%; top: -30%; left: 100%; animation: cruzar 4.4s linear infinite; }
+.gente { width: 13.75%; aspect-ratio: 220/400; top: 38.4%; }
+.gente img { position: absolute; inset: 0; width: 100%; }
+.alca { width: 3%; top: 15.4%; transform-origin: 50% 0; animation: pender 2.7s ease-in-out infinite alternate; }
+.ler { transform-origin: 40% 28%; animation: ler 5s ease-in-out infinite; }
+.cochilar { transform-origin: 40% 28%; animation: cochilar 6s ease-in-out infinite; }
+.curtir { transform-origin: 40% 28%; animation: curtir .62s ease-in-out infinite alternate; }
+.abanar { transform-origin: 42% 36%; animation: abanar .5s ease-in-out infinite alternate; }
+@keyframes passar { to { transform: translateX(-66.667%); } }
+@keyframes cruzar { to { transform: translateX(-2400%); } }
+@keyframes pender { from { rotate: -5deg; } to { rotate: 6deg; } }
+@keyframes ler { 0%, 40%, 100% { rotate: 7deg; } 50%, 68% { rotate: -2deg; } }
+@keyframes cochilar { 0% { rotate: 4deg; } 70% { rotate: 21deg; } 78%, 100% { rotate: 4deg; } }
+@keyframes curtir { from { rotate: -3deg; } to { rotate: 6deg; } }
+@keyframes abanar { from { rotate: -5deg; } to { rotate: 5deg; } }
+.dentro-do-onibus[style*='hidden'] *, .parado .dentro-do-onibus * { animation-play-state: paused; }

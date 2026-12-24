@@ -17,11 +17,11 @@ O MP3 é gerado com [FFmpeg](https://ffmpeg.org), pelo pacote `ffmpeg-static` (G
 - [Anybody](https://github.com/Etcetera-Type-Co/Anybody), de Tyler Finck (SIL Open Font License 1.1)
 - [Figtree](https://github.com/erikdkennedy/figtree), de Erik Kennedy (SIL Open Font License 1.1)
 
-## Imagens e modelos
+## Imagens
 
-O lettering, os objetos 3D, as texturas e as luzes são gerados pelo código deste projeto.
+As ilustrações, as letras do nome e a textura de papel são geradas pelo código deste projeto (`npm run arte`).
 
 ## Bibliotecas
 
-- [three.js](https://threejs.org), [React](https://react.dev) e [React Three Fiber](https://github.com/pmndrs/react-three-fiber) (MIT)
+- [React](https://react.dev) (MIT)
 - [GSAP](https://gsap.com) (licença padrão, sem custo)

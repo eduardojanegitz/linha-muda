@@ -5,51 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>%NOME%</title>
     <meta name="description" content="%SUBTITULO%" />
-    <meta name="theme-color" content="#f26d5b" />
+    <meta name="theme-color" content="#082220" />
     <meta name="apple-mobile-web-app-title" content="%NOME%" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icone-512.png" />
     <link rel="apple-touch-icon" href="/icone-180.png" />
-    <script>if (location.pathname !== '/') document.documentElement.classList.add('sem-abertura')</script>
+    <script>
+      if (location.pathname !== '/') document.documentElement.classList.add('sem-abertura')
+      else for (const n of ['lua', 'onibus', 'onibus-luz', 'poste', 'morro-longe', 'morro-cidade', 'morro-perto']) new Image().src = `/arte/${n}.webp`
+    </script>
     <style>
-      /* O que aparece antes do JavaScript: céu e lettering. */
-      html { background: #f26d5b; }
+      /* O que aparece antes do JavaScript: a noite e o nome. */
+      html { background: #051815; }
       body { margin: 0; }
       .sem-abertura { background: #fff1dc; }
-      .sem-abertura :is(.palco, .lettering) { display: none; }
-      .palco { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#f26d5b, #c04a5e 48%, #8c2f5b); }
-      .cena { position: fixed !important; inset: 0; }
-      .noite { position: absolute; inset: 0; opacity: 0; background: linear-gradient(#1a0820, #2a0f2b 45%, #5a1f4a); transition: opacity 1.8s; }
-      .lettering { position: fixed; z-index: 2; margin: 0; left: 50%; top: calc(env(safe-area-inset-top) + 4svh); width: min(88vw, 50svh); translate: -51.5% 0; pointer-events: none; }
-      .lettering svg { display: block; width: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-      .frente { stroke: #fff1dc; stroke-width: 25; }
-      .fundo { stroke: #7a2450; stroke-width: 25; translate: 0 11px; }
-      .brilho { stroke: #fff; stroke-width: 4; translate: -4px -6px; opacity: .6; }
-      .parada { fill: #ffd43b; stroke: none; }
-      .fundo .parada { fill: #7a2450; }
-      .fagulha { stroke: #ffd43b; stroke-width: 9; }
-      .traco { stroke-dasharray: 1 2; animation: escrever 1.75s cubic-bezier(.45,.05,.4,1) backwards; }
-      .parada { transform-box: fill-box; transform-origin: center; animation: brotar .4s .5s cubic-bezier(.3,1.9,.5,1) backwards; }
-      .resto { transform-box: fill-box; transform-origin: 100% 50%; animation: soltar .7s 1.72s cubic-bezier(.3,1.5,.5,1) both; }
-      .fagulha path { animation: fagulha .32s 1.74s both; }
-      @keyframes escrever { from { stroke-dashoffset: 1.02; } to { stroke-dashoffset: 0; } }
-      @keyframes brotar { from { transform: scale(0); } }
-      @keyframes soltar { from { transform: none; visibility: hidden; } 1% { visibility: visible; } to { transform: translate(46px, 26px) rotate(-5deg); visibility: visible; } }
-      @keyframes fagulha { from { opacity: 0; } 20% { opacity: 1; } to { opacity: 0; } }
-      @media (min-aspect-ratio: 105/100) {
-        .lettering { left: 26%; top: 8svh; width: min(40vw, 66svh); translate: -50% 0; }
-        .resto { stroke-dasharray: 150 2000; }
-      }
-      .dentro .noite { opacity: 1; }
-      .lettering { transition: opacity .5s, transform .7s cubic-bezier(.5,0,.8,.4); }
-      .dentro .lettering { opacity: 0; transform: translateY(-14svh); }
-      .pronto .lettering * { animation-duration: 1ms; animation-delay: 0s; }
-      @media (prefers-reduced-motion: reduce) { .lettering * { animation-duration: 1ms !important; animation-delay: 0s !important; } }
+      .sem-abertura :is(.ceu, .nome) { display: none; }
+      .ceu { position: fixed; inset: 0; background: linear-gradient(#082220, #17594e 48%, #5c9a78 74%, #051815 90%); }
+      .nome { position: fixed; z-index: 2; margin: 0; left: 50%; top: calc(env(safe-area-inset-top) + 4.6svh); width: min(100vw - 52px, 41svh); translate: -50% 0; pointer-events: none; fill: #f6e6c4; transition: opacity .45s, transform .7s cubic-bezier(.5,0,.8,.4); }
+      .nome svg { display: block; width: 100%; }
+      .dentro .nome { opacity: 0; transform: translateY(-12svh); }
+      @media (min-aspect-ratio: 105/100) { .nome { left: 5vw; top: 9svh; width: min(38vw, 74svh); translate: none; } }
     </style>
   </head>
   <body>
-    <div class="palco"><div class="noite"></div></div>
-    <!--lettering-->
+    <div class="ceu"></div>
+    <!--nome-->
     <div id="raiz"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
