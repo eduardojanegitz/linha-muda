@@ -7,7 +7,8 @@ export type Som = (typeof SONS)[number]
 export type Efeito = (typeof EFEITOS)[number]
 
 export type Item =
-  | { tipo: 'fala'; id: string; texto: string; som?: Som }
+  /** Mude a `tomada` para a voz interpretar a mesma fala de outro jeito. */
+  | { tipo: 'fala'; id: string; texto: string; som?: Som; tomada?: number }
   | { tipo: 'pausa'; segundos: number }
   | { tipo: 'efeito'; nome: Efeito }
   | { tipo: 'ponto'; id: string }
@@ -65,6 +66,7 @@ export function problemasDoRoteiro(r: unknown): string[] {
           else if (falas.has(item.id)) erros.push(`${aqui}: a fala "${item.id}" está repetida.`)
           else falas.add(item.id)
           if (!texto(item.texto)) erros.push(`${aqui}: a fala está sem texto.`)
+          if (item.tomada !== undefined && !positivo(item.tomada)) erros.push(`${aqui}: a tomada precisa ser um número maior que zero.`)
           if (item.som !== undefined && !SONS.includes(item.som as Som)) erros.push(`${aqui}: o som "${String(item.som)}" não existe. Use: ${SONS.join(', ')}.`)
           break
         case 'pausa':

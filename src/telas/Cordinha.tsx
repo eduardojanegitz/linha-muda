@@ -57,7 +57,10 @@ export function Cordinha({ calmo, s, recusado, aoTocar, aoVoltar, aoBaixar }: Pr
       <section className="painel">
         <Titulo>Puxe a cordinha</Titulo>
         {recusado ? <p role="alert">O som não começou. Puxe de novo ou use o botão.</p>
-          : pronto ? <p>Puxe e solte. Depois é só bloquear a tela e guardar o celular.</p>
+          : pronto ? <>
+            <p>Puxe e solte. Depois é só bloquear a tela e guardar o celular.</p>
+            <p>Quem vai ligar não nasceu neste país. Você vai notar pelo sotaque.</p>
+          </>
           : s.download === 'erro' ? <p role="alert">O episódio não chegou inteiro. Confira a conexão.</p>
           : <><p id="baixando">Trazendo o episódio: {s.progresso}%</p><progress aria-labelledby="baixando" value={s.progresso} max={100} /></>}
         {s.download === 'erro'

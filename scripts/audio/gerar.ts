@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { join, resolve } from 'node:path'
 import type { Marcas } from '../../src/jogo/marcas.ts'
 import { montar } from './montar.ts'
+import { prepararElenco, type Pedido } from './qwen.ts'
 import { problemasDoRoteiro, type Item, type Roteiro } from './roteiro.ts'
 import { TAXA, efeito, somar, somarAmbiente } from './som.ts'
 import { ffmpeg, paraFloat, voz, type Origem } from './vozes.ts'
@@ -29,12 +30,15 @@ async function gerar(episodio: string): Promise<void> {
 
   const falas = [...roteiro.principal, ...roteiro.desvios.flatMap((d) => d.itens), ...(roteiro.trechos ?? []).flatMap((t) => t.itens)]
     .filter((i): i is Extract<Item, { tipo: 'fala' }> => i.tipo === 'fala')
+  const gravacao = (id: string) => join(pasta, 'vozes', `${id}.wav`)
+  const pedido = (f: (typeof falas)[number]): Pedido => ({ texto: f.texto, som: f.som ?? 'telefone', tomada: f.tomada ?? 1 })
+  const doElenco = await prepararElenco(pasta, falas.filter((f) => !existsSync(gravacao(f.id))).map(pedido))
   const sons = new Map<string, Float32Array>()
   const origens = new Map<Origem, number>()
   const fila = [...falas]
   await Promise.all(Array.from({ length: 4 }, async () => {
     for (let f = fila.shift(); f; f = fila.shift()) {
-      const v = await voz(join(pasta, 'vozes', `${f.id}.wav`), f.texto, f.som)
+      const v = await voz(gravacao(f.id), f.texto, f.som, doElenco(pedido(f)))
       sons.set(f.id, v.som)
       origens.set(v.origem, (origens.get(v.origem) ?? 0) + 1)
     }

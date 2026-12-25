@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { falarComEspeak } from './espeak.ts'
-import { CACHE, TAXA_KOKORO, VERSAO_VOZ, falarComKokoro, temKokoro } from './kokoro.ts'
+import { CACHE, TAXA_KOKORO, VERSAO_VOZ, apararSilencio, falarComKokoro, temKokoro } from './kokoro.ts'
 import type { Som } from './roteiro.ts'
 import { TAXA, nivelar } from './som.ts'
 
@@ -40,6 +40,12 @@ const FILTROS: Record<Som, string> = {
   // Alto-falante do ônibus: mais grave que a mulher, para ninguém confundir as duas.
   aviso: 'asetrate=24000*0.84,aresample=44100,atempo=1.16,highpass=f=200,lowpass=f=5200,aecho=0.8:0.5:28:0.22',
 }
+/** As vozes do elenco já são pessoas diferentes: não precisam mudar de tom nem de velocidade. */
+const FILTROS_ELENCO: Record<Som, string> = {
+  telefone: FILTROS.telefone,
+  perto: 'bass=g=4:f=180,lowpass=f=9000,acompressor=threshold=0.08:ratio=4',
+  aviso: 'highpass=f=200,lowpass=f=5200,aecho=0.8:0.5:28:0.22',
+}
 const VOLUMES: Record<Som, number> = { telefone: 0.11, perto: 0.075, aviso: 0.1 }
 
 /** A fala crua fica guardada: corrigir uma frase não refaz as outras. */
@@ -54,17 +60,22 @@ async function falaGuardada(texto: string): Promise<Uint8Array> {
   return bytes
 }
 
-export type Origem = 'gravada' | 'Kokoro' | 'espeak-ng'
+export type Origem = 'gravada' | 'Qwen3-TTS' | 'Kokoro' | 'espeak-ng'
 
-/** Usa a gravação, se existir. Se não, a melhor voz provisória disponível. */
-export async function voz(gravacao: string, texto: string, som: Som = 'telefone'): Promise<{ som: Float32Array; origem: Origem }> {
+/** Usa a gravação, se existir. Depois, a voz do elenco. Se não, a melhor voz provisória disponível. */
+export async function voz(gravacao: string, texto: string, som: Som = 'telefone', elenco?: string): Promise<{ som: Float32Array; origem: Origem }> {
   // Os filtros que mexem no tom contam com 24 kHz na entrada.
-  const saida = ['-af', `aresample=24000,${FILTROS[som]}`, '-f', 'f32le', '-ac', '1', '-ar', String(TAXA), 'pipe:1']
+  const filtros = !existsSync(gravacao) && elenco ? FILTROS_ELENCO : FILTROS
+  const saida = ['-af', `aresample=24000,${filtros[som]}`, '-f', 'f32le', '-ac', '1', '-ar', String(TAXA), 'pipe:1']
   let origem: Origem
   let pcm: Buffer
   if (existsSync(gravacao)) {
     origem = 'gravada'
     pcm = await ffmpeg(['-i', gravacao, ...saida])
+  } else if (elenco) {
+    origem = 'Qwen3-TTS'
+    const crua = apararSilencio(paraFloat(await ffmpeg(['-i', elenco, '-f', 'f32le', '-ac', '1', '-ar', String(TAXA_KOKORO), 'pipe:1'])))
+    pcm = await ffmpeg(['-f', 'f32le', '-ar', String(TAXA_KOKORO), '-ac', '1', '-i', 'pipe:0', ...saida], new Uint8Array(crua.buffer, crua.byteOffset, crua.byteLength))
   } else if (temKokoro()) {
     origem = 'Kokoro'
     pcm = await ffmpeg(['-f', 'f32le', '-ar', String(TAXA_KOKORO), '-ac', '1', '-i', 'pipe:0', ...saida], await falaGuardada(texto))

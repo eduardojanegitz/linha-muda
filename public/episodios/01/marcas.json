@@ -2,32 +2,32 @@
   "id": "01",
   "titulo": "A mulher do outro lado",
   "arquivo": "/episodios/01/episodio.mp3",
-  "versao": "e8a42b9c",
-  "bytes": 7684850,
-  "duracao": 960.529,
-  "fim": 578.571,
+  "versao": "a3c81844",
+  "bytes": 8141470,
+  "duracao": 1017.605,
+  "fim": 618.82,
   "inicios": {
     "inicio": 0
   },
   "perguntas": [
     {
       "id": "viu",
-      "abre": 108.564,
-      "fecha": 118.564,
+      "abre": 127.826,
+      "fecha": 137.826,
       "sim": "viu-sim",
       "nao": "viu-nao"
     },
     {
       "id": "ouve",
-      "abre": 306.923,
-      "fecha": 316.923,
+      "abre": 339.477,
+      "fecha": 349.477,
       "sim": "ouve-sim",
       "nao": "ouve-nao"
     },
     {
       "id": "confia",
-      "abre": 454.408,
-      "fecha": 466.408,
+      "abre": 493.954,
+      "fecha": 505.954,
       "sim": {
         "se": "ouve",
         "foi": [
@@ -42,63 +42,63 @@
   ],
   "desvios": {
     "viu-sim": {
-      "inicio": 598.571,
-      "fim": 626.254,
-      "limite": 631.254,
-      "retorno": 136.826
+      "inicio": 638.82,
+      "fim": 670.422,
+      "limite": 675.422,
+      "retorno": 158.643
     },
     "viu-nao": {
-      "inicio": 631.254,
-      "fim": 649.566,
-      "limite": 654.566,
-      "retorno": 136.826
+      "inicio": 675.422,
+      "fim": 695.256,
+      "limite": 700.256,
+      "retorno": 158.643
     },
     "ouve-sim": {
-      "inicio": 654.566,
-      "fim": 676.565,
-      "limite": 681.565,
-      "retorno": 332.991
+      "inicio": 700.256,
+      "fim": 722.522,
+      "limite": 727.522,
+      "retorno": 366.601
     },
     "ouve-nao": {
-      "inicio": 681.565,
-      "fim": 706.176,
-      "limite": 711.176,
-      "retorno": 332.991
+      "inicio": 727.522,
+      "fim": 753.668,
+      "limite": 758.668,
+      "retorno": 366.601
     },
     "confia-nao": {
-      "inicio": 711.176,
-      "fim": 731.17,
-      "limite": 751.17,
-      "retorno": 492.085,
+      "inicio": 758.668,
+      "fim": 781.703,
+      "limite": 801.703,
+      "retorno": 532.778,
       "final": "aqui"
     },
     "confia-duvida": {
-      "inicio": 751.17,
-      "fim": 776.02,
-      "limite": 796.02,
-      "retorno": 492.085,
+      "inicio": 801.703,
+      "fim": 828.503,
+      "limite": 848.503,
+      "retorno": 532.778,
       "final": "aqui"
     },
     "confia-sim": {
-      "inicio": 796.02,
-      "fim": 875.041,
-      "limite": 895.041,
-      "retorno": 569.371,
+      "inicio": 848.503,
+      "fim": 929.552,
+      "limite": 949.552,
+      "retorno": 609.62,
       "final": "ai"
     }
   },
   "trechos": {
     "ensaio": {
-      "inicio": 895.041,
-      "fim": 914.668
+      "inicio": 949.552,
+      "fim": 970.717
     },
     "ensaio-sim": {
-      "inicio": 919.668,
-      "fim": 935.088
+      "inicio": 975.717,
+      "fim": 991.671
     },
     "ensaio-nao": {
-      "inicio": 940.088,
-      "fim": 955.529
+      "inicio": 996.671,
+      "fim": 1012.605
     }
   },
   "final": "aqui",
